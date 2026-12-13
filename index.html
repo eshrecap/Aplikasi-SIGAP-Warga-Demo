@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>SIGAP - Sistem Informasi Gerak Cepat Pelayanan Publik</title>
+    <style>
+         :root {
+            --font-scale: 1;
+            --navy: #0b3d67;
+            --navy-deep: #082a47;
+            --blue: #1769c4;
+            --blue-light: #eaf3fc;
+            --white: #ffffff;
+            --ink: #152233;
+            --muted: #51607a;
+            --line: #cfe0f2;
+            --ok: #1a7f4e;
+            --warn: #b9770e;
+            --bad: #b3261e;
+            --info: #1769c4;
+            color-scheme: light;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        html {
+            font-size: calc(17px * var(--font-scale));
+            -webkit-text-size-adjust: 100%;
+        }
+        
+        body {
+            margin: 0;
+            min-height: 100%;
+            background: var(--blue-light);
+            color: var(--ink);
+            font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            line-height: 1.55;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        
+        h1,
+        h2,
+        h3 {
+            color: var(--navy-deep);
+            line-height: 1.25;
+        }
+        
+        h1 {
+            font-size: 1.7rem;
+            margin: .2rem 0 .6rem;
+        }
+        
+        h2 {
+            font-size: 1.3rem;
+            margin: 1.1rem 0 .6rem;
+        }
+        
+        p {
+            margin: .4rem 0;
+        }
+        
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: var(--navy);
+            color: #fff;
+            padding: .8rem 1rem;
+            padding-top: calc(.8rem + env(safe-area-inset-top, 0px));
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .6rem;
+            flex-wrap: wrap;
+        }
+        
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: .55rem;
+            font-weight: 800;
+            font-size: 1.15rem;
+        }
+        
+        .brand .dot {
+            background: #ffd166;
+            color: var(--navy-deep);
+            border-radius: 10px;
+            padding: .15rem .5rem;
+            font-size: .85rem;
+        }
+        
+        .top-actions {
+            display: flex;
+            gap: .5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .fontbtns {
+            display: flex;
+            gap: .3rem;
+            background: rgba(255, 255, 255, .12);
+            border-radius: 10px;
+            padding: .2rem;
+        }
+        
+        .fontbtns button {
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-weight: 700;
+            width: 2.2rem;
+            height: 2.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .fontbtns button:hover {
+            background: rgba(255, 255, 255, .2);
+        }
+        
+        .pill-btn {
+            background: #fff;
+            color: var(--navy);
+            border: none;
+            padding: .55rem 1rem;
+            border-radius: 999px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: .95rem;
+        }
+        
+        .pill-btn:hover {
+            background: #eaf3fc;
+        }
+        
+        main {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 1.2rem 1rem 3rem;
+        }
+        
+        .card {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 1.3rem 1.3rem;
+            margin-bottom: 1.1rem;
+            box-shadow: 0 2px 10px rgba(11, 61, 103, .05);
+        }
+        
+        .lead {
+            color: var(--muted);
+            font-size: 1rem;
+        }
+        
+        .role-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        @media(min-width:560px) {
+            .role-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        .role-card {
+            background: #fff;
+            border: 2px solid var(--line);
+            border-radius: 16px;
+            padding: 1.4rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: .15s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: .5rem;
+        }
+        
+        .role-card:hover,
+        .role-card:focus-visible {
+            border-color: var(--blue);
+            background: var(--blue-light);
+            outline: none;
+        }
+        
+        .role-icon {
+            font-size: 2.4rem;
+        }
+        
+        .role-card b {
+            font-size: 1.1rem;
+            color: var(--navy-deep);
+        }
+        
+        .role-card span {
+            color: var(--muted);
+            font-size: .92rem;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .5rem;
+            background: var(--blue);
+            color: #fff;
+            border: none;
+            padding: .95rem 1.3rem;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            min-height: 3.2rem;
+        }
+        
+        .btn:hover {
+            background: var(--navy);
+        }
+        
+        .btn.secondary {
+            background: #fff;
+            color: var(--navy);
+            border: 2px solid var(--blue);
+        }
+        
+        .btn.secondary:hover {
+            background: var(--blue-light);
+        }
+        
+        .btn.small {
+            width: auto;
+            min-height: 2.6rem;
+            padding: .6rem 1rem;
+            font-size: .95rem;
+        }
+        
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .7rem;
+            margin-top: .8rem;
+        }
+        
+        .btn-row .btn {
+            flex: 1 1 220px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 700;
+            margin: .9rem 0 .4rem;
+            font-size: 1rem;
+            color: var(--navy-deep);
+        }
+        
+        select,
+        textarea,
+        input[type=text] {
+            width: 100%;
+            padding: .8rem .9rem;
+            border: 2px solid var(--line);
+            border-radius: 10px;
+            font-size: 1.02rem;
+            font-family: inherit;
+            background: #fff;
+            color: var(--ink);
+        }
+        
+        select:focus,
+        textarea:focus,
+        input:focus {
+            outline: 3px solid #9cc4ef;
+            border-color: var(--blue);
+        }
+        
+        textarea {
+            min-height: 6.5rem;
+            resize: vertical;
+        }
+        
+        .hint {
+            color: var(--muted);
+            font-size: .9rem;
+            margin-top: .3rem;
+        }
+        
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: .9rem;
+            margin-bottom: 1rem;
+        }
+        
+        .stat-box {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 1rem;
+            text-align: center;
+        }
+        
+        .stat-box .num {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: var(--navy);
+        }
+        
+        .stat-box .lbl {
+            color: var(--muted);
+            font-size: .88rem;
+            margin-top: .2rem;
+        }
+        
+        .item {
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 1rem 1.1rem;
+            margin-bottom: .8rem;
+            background: #fcfdff;
+        }
+        
+        .item-top {
+            display: flex;
+            justify-content: space-between;
+            gap: .6rem;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+        
+        .item h3 {
+            margin: 0 0 .25rem;
+            font-size: 1.08rem;
+        }
+        
+        .item .meta {
+            color: var(--muted);
+            font-size: .87rem;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: .3rem .75rem;
+            border-radius: 999px;
+            font-size: .85rem;
+            font-weight: 700;
+            color: #fff;
+            white-space: nowrap;
+        }
+        
+        .b-Diajukan {
+            background: #7c8aa0;
+        }
+        
+        .b-Diverifikasi {
+            background: var(--warn);
+        }
+        
+        .b-Diproses {
+            background: var(--info);
+        }
+        
+        .b-Selesai {
+            background: var(--ok);
+        }
+        
+        .b-Ditolak {
+            background: var(--bad);
+        }
+        
+        .desc {
+            margin-top: .5rem;
+            color: var(--ink);
+        }
+        
+        .note {
+            margin-top: .5rem;
+            background: var(--blue-light);
+            border-radius: 10px;
+            padding: .6rem .8rem;
+            font-size: .92rem;
+        }
+        
+        .filter-row {
+            display: flex;
+            gap: .5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        
+        .filter-chip {
+            border: 2px solid var(--line);
+            background: #fff;
+            color: var(--navy-deep);
+            padding: .45rem 1rem;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: .9rem;
+            cursor: pointer;
+        }
+        
+        .filter-chip.active {
+            background: var(--navy);
+            border-color: var(--navy);
+            color: #fff;
+        }
+        
+        .update-form {
+            display: grid;
+            gap: .5rem;
+            margin-top: .8rem;
+            border-top: 1px dashed var(--line);
+            padding-top: .8rem;
+        }
+        
+        .bar-row {
+            display: grid;
+            grid-template-columns: 9.5rem 1fr 2.2rem;
+            align-items: center;
+            gap: .6rem;
+            margin-bottom: .6rem;
+            font-size: .92rem;
+        }
+        
+        .bar-track {
+            background: #e7eef8;
+            border-radius: 8px;
+            height: 18px;
+            overflow: hidden;
+        }
+        
+        .bar-fill {
+            background: var(--blue);
+            height: 100%;
+            border-radius: 8px;
+        }
+        
+        .score-wrap {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+        }
+        
+        .score-circle {
+            width: 5.6rem;
+            height: 5.6rem;
+            border-radius: 50%;
+            background: var(--navy);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        
+        .empty {
+            color: var(--muted);
+            text-align: center;
+            padding: 1.5rem 0;
+        }
+        
+        .back-link {
+            background: none;
+            border: none;
+            color: var(--blue);
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: .3rem 0;
+            margin-bottom: .6rem;
+            display: inline-flex;
+            align-items: center;
+            gap: .3rem;
+        }
+        
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 1.4rem;
+            transform: translateX(-50%);
+            background: var(--navy);
+            color: #fff;
+            padding: .8rem 1.3rem;
+            border-radius: 12px;
+            font-weight: 700;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, .2);
+            z-index: 50;
+            max-width: 90%;
+            text-align: center;
+        }
+        
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: .85rem;
+            padding: 1.5rem 1rem 2rem;
+        }
+        
+        .divider {
+            border: none;
+            border-top: 1px solid var(--line);
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app"></div>
+    <script>
+        (function() {
+            "use strict";
+            var KEY = "sigap_data_v1";
+            var FONT_KEY = "sigap_font_scale";
+            var JENIS_PERMOHONAN = ["KTP (Cetak Baru/Ulang)", "Kartu Keluarga (KK)", "Surat Keterangan Domisili", "Akta Kelahiran"];
+            var KATEGORI_PENGADUAN = ["Infrastruktur Jalan/Lampu", "Pelayanan Petugas", "Kebersihan Lingkungan", "Lainnya"];
+            var STATUS_LIST = ["Diajukan", "Diverifikasi", "Diproses", "Selesai", "Ditolak"];
+
+            var state = {
+                role: null,
+                view: "home"
+            };
+
+            function loadData() {
+                try {
+                    var raw = localStorage.getItem(KEY);
+                    if (raw) return JSON.parse(raw);
+                } catch (e) {}
+                var now = Date.now();
+                var day = 86400000;
+                var seed = [
+                    mk("Permohonan Administrasi", "KTP (Cetak Baru/Ulang)", "Permohonan cetak ulang KTP hilang", "KTP sempat hilang saat pindah rumah.", "Selesai", now - 5 * day, now - 2 * day),
+                    mk("Permohonan Administrasi", "Kartu Keluarga (KK)", "Permohonan perubahan data KK", "Menambahkan anggota keluarga baru.", "Diproses", now - 2 * day, now - 1 * day),
+                    mk("Permohonan Administrasi", "Surat Keterangan Domisili", "Untuk keperluan melamar kerja", "Dibutuhkan segera untuk berkas lamaran.", "Diverifikasi", now - 1 * day, now - 1 * day),
+                    mk("Pengaduan", "Infrastruktur Jalan/Lampu", "Lampu jalan mati di RT 03", "Sudah 3 malam gelap, warga khawatir keamanan.", "Diajukan", now - day / 2, now - day / 2),
+                    mk("Pengaduan", "Pelayanan Petugas", "Antrean loket terlalu lama", "Menunggu lebih dari 2 jam tanpa kepastian.", "Selesai", now - 6 * day, now - 4 * day)
+                ];
+                saveData(seed);
+                return seed;
+            }
+
+            function mk(tipe, jenis, judul, deskripsi, status, createdAt, updatedAt) {
+                return {
+                    id: Math.random().toString(36).slice(2) + Date.now(),
+                    tipe: tipe,
+                    jenis: jenis,
+                    judul: judul,
+                    deskripsi: deskripsi,
+                    status: status,
+                    catatan: status === "Selesai" ? "Telah diproses dan selesai." : "",
+                    createdAt: createdAt,
+                    updatedAt: updatedAt,
+                    selesaiAt: status === "Selesai" ? updatedAt : null
+                };
+            }
+
+            function saveData(d) {
+                try {
+                    localStorage.setItem(KEY, JSON.stringify(d));
+                } catch (e) {}
+            }
+            var DATA = loadData();
+
+            function fmtDate(ts) {
+                var d = new Date(ts);
+                var pad = function(n) {
+                    return n < 10 ? "0" + n : n;
+                };
+                return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear() + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+            }
+
+            function daysBetween(a, b) {
+                return Math.round(((b - a) / 86400000) * 10) / 10;
+            }
+
+            function escapeHtml(s) {
+                return (s || "").replace(/[&<>"]/g, function(c) {
+                    return {
+                        "&": "&amp;",
+                        "<": "&lt;",
+                        ">": "&gt;",
+                        '"': "&quot;"
+                    }[c];
+                });
+            }
+
+            function applyFontScale() {
+                var v = localStorage.getItem(FONT_KEY) || "1";
+                document.documentElement.style.setProperty("--font-scale", v);
+            }
+
+            function changeFont(delta) {
+                var cur = parseFloat(localStorage.getItem(FONT_KEY) || "1");
+                var next = Math.min(1.5, Math.max(0.85, Math.round((cur + delta) * 100) / 100));
+                localStorage.setItem(FONT_KEY, String(next));
+                applyFontScale();
+            }
+
+            function showToast(msg) {
+                var old = document.querySelector(".toast");
+                if (old) old.remove();
+                var t = document.createElement("div");
+                t.className = "toast";
+                t.textContent = msg;
+                document.body.appendChild(t);
+                setTimeout(function() {
+                    t.remove();
+                }, 2600);
+            }
+
+            function go(view) {
+                state.view = view;
+                render();
+                window.scrollTo({
+                    top: 0,
+                    behavior: "smooth"
+                });
+            }
+
+            function setRole(role) {
+                state.role = role;
+                go(role === "warga" ? "wargaHome" : role === "petugas" ? "petugasHome" : "pimpinanHome");
+            }
+
+            // ---------- Views ----------
+            function topbar() {
+                var roleLabel = state.role === "warga" ? "Warga" : state.role === "petugas" ? "Petugas" : state.role === "pimpinan" ? "Pimpinan" : "";
+                return (
+                    '<div class="topbar">' +
+                    '<div class="brand"><span>🏛️ SIGAP</span>' + (roleLabel ? '<span class="dot">' + roleLabel + '</span>' : '') + '</div>' +
+                    '<div class="top-actions">' +
+                    '<div class="fontbtns" role="group" aria-label="Ukuran huruf">' +
+                    '<button onclick="SIGAP.font(-0.1)" aria-label="Perkecil huruf">A-</button>' +
+                    '<button onclick="SIGAP.font(0.1)" aria-label="Perbesar huruf">A+</button>' +
+                    '</div>' +
+                    (state.role ? '<button class="pill-btn" onclick="SIGAP.home()">🏠 Beranda</button>' : '') +
+                    '</div>' +
+                    '</div>'
+                );
+            }
+
+            function renderHome() {
+                return (
+                    '<main>' +
+                    '<div class="card" style="text-align:center;">' +
+                    '<h1>Selamat Datang di SIGAP</h1>' +
+                    '<p class="lead">Sistem Informasi Gerak Cepat Pelayanan Publik.<br>Layanan administrasi dan pengaduan warga, mudah dan cepat.</p>' +
+                    '</div>' +
+                    '<h2 style="text-align:center;">Silakan pilih peran Anda</h2>' +
+                    '<div class="role-grid">' +
+                    '<div class="role-card" tabindex="0" onclick="SIGAP.setRole(\'warga\')" onkeydown="if(event.key===\'Enter\')SIGAP.setRole(\'warga\')">' +
+                    '<div class="role-icon">🧑‍🤝‍🧑</div><b>Saya Warga</b><span>Ajukan layanan atau pengaduan</span>' +
+                    '</div>' +
+                    '<div class="role-card" tabindex="0" onclick="SIGAP.setRole(\'petugas\')" onkeydown="if(event.key===\'Enter\')SIGAP.setRole(\'petugas\')">' +
+                    '<div class="role-icon">🗂️</div><b>Saya Petugas</b><span>Proses pengajuan warga</span>' +
+                    '</div>' +
+                    '<div class="role-card" tabindex="0" onclick="SIGAP.setRole(\'pimpinan\')" onkeydown="if(event.key===\'Enter\')SIGAP.setRole(\'pimpinan\')">' +
+                    '<div class="role-icon">📊</div><b>Saya Pimpinan</b><span>Lihat laporan & statistik</span>' +
+                    '</div>' +
+                    '</div>' +
+                    '<p class="hint" style="text-align:center;margin-top:1rem;">Ini adalah prototipe demonstrasi untuk tugas kuliah. Tidak memerlukan kata sandi — langsung pilih peran di atas.</p>' +
+                    '</main>'
+                );
+            }
+
+            function backBtn(view, label) {
+                return '<button class="back-link" onclick="SIGAP.go(\'' + view + '\')">← ' + label + '</button>';
+            }
+
+            function renderWargaHome() {
+                var total = DATA.length;
+                var selesai = DATA.filter(function(d) {
+                    return d.status === "Selesai";
+                }).length;
+                var proses = DATA.filter(function(d) {
+                    return d.status === "Diajukan" || d.status === "Diverifikasi" || d.status === "Diproses";
+                }).length;
+                var sorted = DATA.slice().sort(function(a, b) {
+                    return b.createdAt - a.createdAt;
+                });
+                var html = '<main>';
+                html += '<h1>Dashboard Warga</h1>';
+                html += '<p class="lead">Ajukan permohonan administrasi atau pengaduan, lalu pantau statusnya di sini.</p>';
+                html += '<div class="stat-grid">' +
+                    '<div class="stat-box"><div class="num">' + total + '</div><div class="lbl">Total Pengajuan</div></div>' +
+                    '<div class="stat-box"><div class="num">' + proses + '</div><div class="lbl">Sedang Diproses</div></div>' +
+                    '<div class="stat-box"><div class="num">' + selesai + '</div><div class="lbl">Selesai</div></div>' +
+                    '</div>';
+                html += '<div class="btn-row">' +
+                    '<button class="btn" onclick="SIGAP.go(\'formPermohonan\')">📄 Ajukan Permohonan Administrasi</button>' +
+                    '<button class="btn secondary" onclick="SIGAP.go(\'formPengaduan\')">📢 Buat Pengaduan</button>' +
+                    '</div>';
+                html += '<h2>Riwayat Pengajuan Saya</h2>';
+                html += '<div class="card">';
+                if (sorted.length === 0) {
+                    html += '<div class="empty">Belum ada pengajuan.</div>';
+                } else {
+                    sorted.forEach(function(d) {
+                        html += itemCard(d, false);
+                    });
+                }
+                html += '</div>';
+                html += '</main>';
+                return html;
+            }
+
+            function itemCard(d, showActions) {
+                var html = '<div class="item">';
+                html += '<div class="item-top"><div><h3>' + escapeHtml(d.judul) + '</h3>' +
+                    '<div class="meta">' + d.tipe + ' • ' + escapeHtml(d.jenis) + ' • Diajukan ' + fmtDate(d.createdAt) + '</div></div>' +
+                    '<span class="badge b-' + d.status + '">' + d.status + '</span></div>';
+                html += '<div class="desc">' + escapeHtml(d.deskripsi) + '</div>';
+                if (d.catatan) {
+                    html += '<div class="note"><b>Catatan petugas:</b> ' + escapeHtml(d.catatan) + '</div>';
+                }
+                if (showActions) {
+                    html += '<div class="update-form">' +
+                        '<label for="st-' + d.id + '">Ubah Status</label>' +
+                        '<select id="st-' + d.id + '">' + STATUS_LIST.map(function(s) {
+                            return '<option value="' + s + '" ' + (s === d.status ? 'selected' : '') + '>' + s + '</option>';
+                        }).join('') + '</select>' +
+                        '<label for="ct-' + d.id + '">Catatan untuk warga (opsional)</label>' +
+                        '<textarea id="ct-' + d.id + '" placeholder="Contoh: Dokumen sudah bisa diambil di loket 2">' + escapeHtml(d.catatan || "") + '</textarea>' +
+                        '<button class="btn small" onclick="SIGAP.updateStatus(\'' + d.id + '\')">💾 Simpan Perubahan</button>' +
+                        '</div>';
+                }
+                html += '</div>';
+                return html;
+            }
+
+            function renderFormPermohonan() {
+                var html = '<main>';
+                html += backBtn("wargaHome", "Kembali ke Dashboard");
+                html += '<div class="card">';
+                html += '<h1>Ajukan Permohonan Administrasi</h1>';
+                html += '<p class="lead">Contoh layanan Government to Citizen (G2C), terinspirasi studi kasus Mal Pelayanan Publik Bojonegoro.</p>';
+                html += '<label for="f-jenis">Jenis Layanan</label>';
+                html += '<select id="f-jenis">' + JENIS_PERMOHONAN.map(function(j) {
+                    return '<option>' + j + '</option>';
+                }).join('') + '</select>';
+                html += '<label for="f-ket">Keterangan / Keperluan</label>';
+                html += '<textarea id="f-ket" placeholder="Contoh: KTP hilang, dibutuhkan untuk keperluan administrasi bank."></textarea>';
+                html += '<div class="hint">Isi dengan bahasa sehari-hari, tidak perlu formal. Petugas akan membantu memprosesnya.</div>';
+                html += '<div class="btn-row"><button class="btn" onclick="SIGAP.submitPermohonan()">📨 Kirim Permohonan</button></div>';
+                html += '</div></main>';
+                return html;
+            }
+
+            function renderFormPengaduan() {
+                var html = '<main>';
+                html += backBtn("wargaHome", "Kembali ke Dashboard");
+                html += '<div class="card">';
+                html += '<h1>Buat Pengaduan</h1>';
+                html += '<p class="lead">Terinspirasi fitur pengaduan pada aplikasi JAKI — sebagai wujud partisipasi warga.</p>';
+                html += '<label for="p-kat">Kategori</label>';
+                html += '<select id="p-kat">' + KATEGORI_PENGADUAN.map(function(k) {
+                    return '<option>' + k + '</option>';
+                }).join('') + '</select>';
+                html += '<label for="p-judul">Judul Singkat</label>';
+                html += '<input type="text" id="p-judul" placeholder="Contoh: Lampu jalan mati">';
+                html += '<label for="p-desk">Ceritakan Masalahnya</label>';
+                html += '<textarea id="p-desk" placeholder="Jelaskan lokasi dan kondisi masalahnya."></textarea>';
+                html += '<div class="btn-row"><button class="btn" onclick="SIGAP.submitPengaduan()">📨 Kirim Pengaduan</button></div>';
+                html += '</div></main>';
+                return html;
+            }
+
+            function renderPetugas(filter) {
+                filter = filter || "Semua";
+                var html = '<main>';
+                html += '<h1>Dashboard Petugas</h1>';
+                html += '<p class="lead">Verifikasi dan proses seluruh permohonan & pengaduan warga.</p>';
+                html += '<div class="filter-row">';
+                ["Semua"].concat(STATUS_LIST).forEach(function(s) {
+                    html += '<button class="filter-chip ' + (s === filter ? 'active' : '') + '" onclick="SIGAP.filterPetugas(\'' + s + '\')">' + s + '</button>';
+                });
+                html += '</div>';
+                var rows = DATA.slice().sort(function(a, b) {
+                    return b.createdAt - a.createdAt;
+                });
+                if (filter !== "Semua") rows = rows.filter(function(d) {
+                    return d.status === filter;
+                });
+                html += '<div class="card">';
+                if (rows.length === 0) {
+                    html += '<div class="empty">Tidak ada data untuk filter ini.</div>';
+                } else {
+                    rows.forEach(function(d) {
+                        html += itemCard(d, true);
+                    });
+                }
+                html += '</div></main>';
+                return html;
+            }
+
+            function renderPimpinan() {
+                var total = DATA.length;
+                var perStatus = {};
+                STATUS_LIST.forEach(function(s) {
+                    perStatus[s] = 0;
+                });
+                DATA.forEach(function(d) {
+                    perStatus[d.status] = (perStatus[d.status] || 0) + 1;
+                });
+                var perJenis = {};
+                DATA.forEach(function(d) {
+                    perJenis[d.jenis] = (perJenis[d.jenis] || 0) + 1;
+                });
+                var selesaiList = DATA.filter(function(d) {
+                    return d.selesaiAt;
+                });
+                var rataHari = 0;
+                if (selesaiList.length) {
+                    var sum = selesaiList.reduce(function(a, d) {
+                        return a + daysBetween(d.createdAt, d.selesaiAt);
+                    }, 0);
+                    rataHari = Math.round((sum / selesaiList.length) * 10) / 10;
+                }
+                var selesaiPct = total ? Math.round((perStatus["Selesai"] / total) * 1000) / 10 : 0;
+                var skor = Math.min(5, Math.round(((selesaiPct / 100 * 3) + (rataHari && rataHari <= 3 ? 1 : 0.5) + 1) * 100) / 100);
+                var predikat = skor >= 4.2 ? "Memuaskan" : skor >= 3.5 ? "Sangat Baik" : skor >= 2.6 ? "Baik" : skor >= 1.8 ? "Cukup" : "Kurang";
+                var maxStatus = Math.max.apply(null, Object.values(perStatus).concat([1]));
+                var maxJenis = Math.max.apply(null, Object.values(perJenis).concat([1]));
+
+                var html = '<main>';
+                html += '<h1>Dashboard Pimpinan</h1>';
+                html += '<p class="lead">Ringkasan kinerja layanan untuk mendukung pengambilan keputusan.</p>';
+                html += '<div class="stat-grid">' +
+                    '<div class="stat-box"><div class="num">' + total + '</div><div class="lbl">Total Layanan</div></div>' +
+                    '<div class="stat-box"><div class="num">' + selesaiPct + '%</div><div class="lbl">Tingkat Penyelesaian</div></div>' +
+                    '<div class="stat-box"><div class="num">' + rataHari + '</div><div class="lbl">Rata-rata Hari Selesai</div></div>' +
+                    '</div>';
+                html += '<div class="card"><h2>Distribusi Status Layanan</h2>';
+                STATUS_LIST.forEach(function(s) {
+                    var v = perStatus[s] || 0;
+                    html += '<div class="bar-row"><div>' + s + '</div><div class="bar-track"><div class="bar-fill" style="width:' + (v / maxStatus * 100) + '%"></div></div><div>' + v + '</div></div>';
+                });
+                html += '</div>';
+                html += '<div class="card"><h2>Distribusi Jenis Layanan</h2>';
+                Object.keys(perJenis).forEach(function(j) {
+                    var v = perJenis[j];
+                    html += '<div class="bar-row"><div>' + j + '</div><div class="bar-track"><div class="bar-fill" style="width:' + (v / maxJenis * 100) + '%"></div></div><div>' + v + '</div></div>';
+                });
+                html += '</div>';
+                html += '<div class="card score-wrap">' +
+                    '<div class="score-circle">' + skor + '</div>' +
+                    '<div><h2 style="margin:0 0 .2rem;">Indeks Kematangan Layanan</h2>' +
+                    '<p class="hint" style="margin:0;">Predikat: <b>' + predikat + '</b> — dihitung dari persentase penyelesaian & kecepatan layanan, terinspirasi kerangka evaluasi indeks SPBE.</p></div>' +
+                    '</div>';
+                html += '</main>';
+                return html;
+            }
+
+            // ---------- Render dispatcher ----------
+            function render() {
+                var html = topbar();
+                if (state.view === "home") html += renderHome();
+                else if (state.view === "wargaHome") html += renderWargaHome();
+                else if (state.view === "formPermohonan") html += renderFormPermohonan();
+                else if (state.view === "formPengaduan") html += renderFormPengaduan();
+                else if (state.view === "petugasHome") html += renderPetugas(state.petugasFilter);
+                else if (state.view === "pimpinanHome") html += renderPimpinan();
+                html += '<footer>SIGAP &mdash; Prototipe demonstrasi Tugas Sistem Informasi Manajemen (E-Government G2C).</footer>';
+                document.getElementById("app").innerHTML = html;
+            }
+
+            // ---------- Actions ----------
+            var SIGAP = {
+                go: go,
+                home: function() {
+                    go("home");
+                },
+                setRole: setRole,
+                font: changeFont,
+                filterPetugas: function(s) {
+                    state.petugasFilter = s;
+                    render();
+                },
+                submitPermohonan: function() {
+                    var jenis = document.getElementById("f-jenis").value;
+                    var ket = document.getElementById("f-ket").value.trim();
+                    if (!ket) {
+                        showToast("Mohon isi keterangan terlebih dahulu.");
+                        return;
+                    }
+                    var now = Date.now();
+                    DATA.unshift({
+                        id: Math.random().toString(36).slice(2) + now,
+                        tipe: "Permohonan Administrasi",
+                        jenis: jenis,
+                        judul: "Permohonan " + jenis,
+                        deskripsi: ket,
+                        status: "Diajukan",
+                        catatan: "",
+                        createdAt: now,
+                        updatedAt: now,
+                        selesaiAt: null
+                    });
+                    saveData(DATA);
+                    showToast("Permohonan berhasil diajukan!");
+                    go("wargaHome");
+                },
+                submitPengaduan: function() {
+                    var kat = document.getElementById("p-kat").value;
+                    var judul = document.getElementById("p-judul").value.trim();
+                    var desk = document.getElementById("p-desk").value.trim();
+                    if (!judul || !desk) {
+                        showToast("Mohon isi judul dan deskripsi pengaduan.");
+                        return;
+                    }
+                    var now = Date.now();
+                    DATA.unshift({
+                        id: Math.random().toString(36).slice(2) + now,
+                        tipe: "Pengaduan",
+                        jenis: kat,
+                        judul: judul,
+                        deskripsi: desk,
+                        status: "Diajukan",
+                        catatan: "",
+                        createdAt: now,
+                        updatedAt: now,
+                        selesaiAt: null
+                    });
+                    saveData(DATA);
+                    showToast("Pengaduan berhasil dikirim!");
+                    go("wargaHome");
+                },
+                updateStatus: function(id) {
+                    var st = document.getElementById("st-" + id).value;
+                    var ct = document.getElementById("ct-" + id).value.trim();
+                    DATA.forEach(function(d) {
+                        if (d.id === id) {
+                            d.status = st;
+                            d.catatan = ct;
+                            d.updatedAt = Date.now();
+                            if (st === "Selesai" && !d.selesaiAt) d.selesaiAt = Date.now();
+                            if (st !== "Selesai") d.selesaiAt = null;
+                        }
+                    });
+                    saveData(DATA);
+                    showToast("Status berhasil diperbarui.");
+                    render();
+                }
+            };
+            window.SIGAP = SIGAP;
+
+            applyFontScale();
+            render();
+        })();
+    </script>
+</body>
+
+</html>
